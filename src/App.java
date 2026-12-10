@@ -1,5 +1,6 @@
 import javax.swing.*;
 import java.awt.*;
+import java.io.*;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 
@@ -9,10 +10,11 @@ import java.util.LinkedHashMap;
  */
 public class App extends JFrame implements Runnable{
     private final JMenu recipesMenu;
-    private final ArrayList<Recipe> recipes = new ArrayList<>();
-    private final ArrayList<InOut> inputsOutputs = new ArrayList<>();
+    private ArrayList<Recipe> recipes = new ArrayList<>();
+    private ArrayList<InOut> inputsOutputs = new ArrayList<>();
     private final JPanel main;
     private final JMenu IOMenu;
+    private final JFileChooser fileChooser = new JFileChooser();
 
     /**
      * Constructs a new app without any recipes
@@ -60,6 +62,53 @@ public class App extends JFrame implements Runnable{
                     "Remove item", JOptionPane.QUESTION_MESSAGE, null, RecipeCreator.items.toArray(), RecipeCreator.items.get(0)));
         });
         itemMenu.add(removeItem);
+
+        JMenu fileMenu = new JMenu("File");
+        Customizer.blackComponent(fileMenu);
+        menus.add(fileMenu);
+        JMenuItem save = new JMenuItem("Save");
+        save.addActionListener(e -> {
+            if (fileChooser.showSaveDialog(this) == JFileChooser.APPROVE_OPTION){
+                try {
+                    ObjectOutputStream output = new ObjectOutputStream(new FileOutputStream(fileChooser.getSelectedFile()));
+                    output.writeObject(recipes);
+                    output.writeObject(inputsOutputs);
+                    output.writeObject(RecipeCreator.items);
+                    output.flush();
+                    output.close();
+                } catch (IOException ex){
+                    ex.printStackTrace();
+                    JOptionPane.showMessageDialog(this,"Exception has occurred: "+ex.getMessage(),"Uh Oh",JOptionPane.ERROR_MESSAGE);
+                }
+            }
+        });
+        fileMenu.add(save);
+        JMenuItem open = new JMenuItem("Open");
+        open.addActionListener(e -> {
+            if (fileChooser.showOpenDialog(this) == JFileChooser.APPROVE_OPTION){
+                try {
+                    ObjectInputStream input = new ObjectInputStream(new FileInputStream(fileChooser.getSelectedFile()));
+                    ArrayList<Recipe> tempRecipes = (ArrayList<Recipe>) input.readObject();
+                    ArrayList<InOut> tempInputsOutputs = (ArrayList<InOut>) input.readObject();
+                    RecipeCreator.items = (ArrayList<String>) input.readObject();
+                    input.close();
+                    recipesMenu.removeAll();
+                    recipes.clear();
+                    recipesMenu.add(addRecept);
+                    recipesMenu.addSeparator();
+                    for (Recipe recipe : tempRecipes) addRecipe(recipe);
+                    IOMenu.removeAll();
+                    inputsOutputs.clear();
+                    IOMenu.add(addIO);
+                    IOMenu.addSeparator();
+                    for (InOut inOut : tempInputsOutputs) this.addIO(inOut);
+                } catch (Exception ex) {
+                    ex.printStackTrace();
+                    JOptionPane.showMessageDialog(this,"Exception has occurred: "+ex.getMessage(),"Uh Oh",JOptionPane.ERROR_MESSAGE);
+                }
+            }
+        });
+        fileMenu.add(open);
 
         super.setVisible(true);
     }

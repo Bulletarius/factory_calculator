@@ -24,7 +24,7 @@ public class RecipeCreator extends JDialog {
     /**
      * Stores all the items in the app created by the user
      */
-    public static final ArrayList<String> items = new ArrayList<>();
+    public static ArrayList<String> items = new ArrayList<>();
 
     /**
      * Constructs and displays a new Recipe Creator

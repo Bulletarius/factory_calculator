@@ -1,10 +1,11 @@
 import javax.swing.*;
+import java.io.Serializable;
 
 /**
  * Just a basic class to represent an input or an output
  * @author Patrik Novotný
  */
-public class InOut {
+public class InOut implements Serializable {
     private final boolean output;
     private final String item;
     private final double countPS;

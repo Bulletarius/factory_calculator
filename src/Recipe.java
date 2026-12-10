@@ -1,4 +1,5 @@
 import javax.swing.*;
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 
@@ -6,7 +7,7 @@ import java.util.LinkedHashMap;
  * Just a basic class to represent a recipe
  * @author Patrik Novotný
  */
-public class Recipe {
+public class Recipe implements Serializable {
     private final String name;
     private final LinkedHashMap<String,Double> ingredients = new LinkedHashMap<>();
     private final LinkedHashMap<String,Double> products = new LinkedHashMap<>();
